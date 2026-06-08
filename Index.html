@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commande pay yango</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E31837;
+    --red-dark: #B00020;
+    --red-light: #FF4D4D;
+    --white: #FFFFFF;
+    --off-white: #F7F7F7;
+    --gray-light: #F0F0F0;
+    --gray: #9E9E9E;
+    --dark: #111111;
+    --success: #00C853;
+    --shadow: 0 20px 60px rgba(227,24,55,0.15);
+    --shadow-sm: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ─── WELCOME SCREEN ─── */
+  #welcome {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--red);
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px;
+    transition: transform 0.7s cubic-bezier(0.76,0,0.24,1), opacity 0.7s ease;
+  }
+
+  #welcome.exit {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .welcome-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .welcome-bg::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .welcome-bg::after {
+    content: '';
+    position: absolute;
+    bottom: 100px;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,0,0,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .welcome-logo {
+    position: absolute;
+    top: 50px;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .logo-mark {
+    width: 48px;
+    height: 48px;
+    background: white;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--red);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  .logo-name {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+
+  .welcome-content {
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .welcome-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: #4AFF8A;
+    border-radius: 50%;
+    animation: blink 1.5s ease infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .welcome-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+
+  .welcome-title span {
+    color: rgba(255,255,255,0.4);
+  }
+
+  .welcome-desc {
+    color: rgba(255,255,255,0.7);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 340px;
+    margin-bottom: 40px;
+  }
+
+  .btn-enter {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    color: var(--red);
+    border: none;
+    padding: 18px 32px;
+    border-radius: 100px;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: -0.3px;
+  }
+
+  .btn-enter:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.3);
+  }
+
+  .btn-enter:active { transform: translateY(0); }
+
+  .btn-enter .arrow {
+    width: 36px; height: 36px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  .btn-enter:hover .arrow { transform: translateX(4px); }
+
+  /* ─── APP SCREEN ─── */
+  #app {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  #app.visible { display: flex; }
+
+  /* HEADER */
+  .header {
+    background: white;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+    animation: fadeDown 0.5s ease both;
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: auto;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-mark {
+    width: 38px; height: 38px;
+    background: var(--red);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: white;
+  }
+
+  .header-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFF0F0;
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+
+  .header-badge::before {
+    content: '🔒';
+    font-size: 11px;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    flex: 1;
+    padding: 32px 24px 60px;
+    max-width: 1100px;
+    margin: auto;
+    width: 100%;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* STEP TRACKER */
+  .steps-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.1s ease both;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    transition: all 0.3s;
+    border: 2px solid var(--gray-light);
+    color: var(--gray);
+    background: white;
+  }
+
+  .step-circle.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(227,24,55,0.15);
+  }
+
+  .step-circle.done {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+
+  .step-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+
+  .step-label.active { color: var(--red); }
+  .step-label.done { color: var(--success); }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--gray-light);
+    margin: 0 8px;
+    min-width: 20px;
+    border-radius: 1px;
+    transition: background 0.3s;
+  }
+
+  .step-line.done { background: var(--success); }
+
+  /* FORM CARD */
+  .form-card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .form-section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .form-section-sub {
+    color: var(--gray);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .field:nth-child(1) { animation-delay: 0.2s; }
+  .field:nth-child(2) { animation-delay: 0.25s; }
+  .field:nth-child(3) { animation-delay: 0.3s; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 14px 16px 14px 46px;
+    border: 2px solid var(--gray-light);
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dark);
+    background: var(--off-white);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus {
+    border-color: var(--red);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(227,24,55,0.08);
+  }
+
+  .field input::placeholder { color: #bbb; }
+
+  .divider {
+    height: 1px;
+    background: var(--gray-light);
+    margin: 24px 0;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 8px 30px rgba(227,24,55,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(227,24,55,0.4);
+    background: var(--red-light);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-submit .btn-icon {
+    font-size: 18px;
+  }
+
+  /* LOADING STATE */
+  .btn-submit.loading {
+    pointer-events: none;
+    background: var(--red-dark);
+  }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-text { opacity: 0.7; }
+  .btn-submit.loading .btn-icon { display: none; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SECURITY BADGE */
+  .security-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+    color: var(--gray);
+    font-size: 12px;
+  }
+
+  /* ─── SUMMARY CARD ─── */
+  .summary-card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 88px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .summary-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.3px;
+  }
+
+  .summary-badge {
+    background: #FFF0F0;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .order-preview {
+    background: var(--off-white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+
+  .order-row:last-child { border-bottom: none; }
+
+  .order-row .key {
+    font-size: 12px;
+    color: var(--gray);
+    font-weight: 500;
+  }
+
+  .order-row .val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    max-width: 160px;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .order-row .val.amount {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    color: var(--red);
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--gray);
+    font-size: 13px;
+  }
+
+  .empty-state .empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    display: block;
+    filter: grayscale(1) opacity(0.4);
+  }
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  .feature-dot {
+    width: 24px; height: 24px;
+    background: var(--off-white);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* SUCCESS OVERLAY */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .success-overlay.show { display: flex; }
+
+  .success-card {
+    background: white;
+    border-radius: 28px;
+    padding: 48px 40px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, #00C853, #00E676);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    box-shadow: 0 16px 40px rgba(0,200,83,0.3);
+  }
+
+  .success-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  .success-desc {
+    color: var(--gray);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .redirect-bar {
+    background: var(--off-white);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .redirect-count {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--red);
+    min-width: 24px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes fadeDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary-card { position: static; order: -1; }
+    .form-card { padding: 24px 20px; }
+    .main { padding: 24px 16px 60px; }
+    #welcome { padding: 32px 28px; }
+    .welcome-title { letter-spacing: -1.5px; }
+    .steps-bar { gap: 4px; }
+    .step-label { display: none; }
+    .step-line { min-width: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ WELCOME SCREEN ═══ -->
+<div id="welcome">
+  <div class="welcome-bg">
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="welcome-logo">
+    <div class="logo-mark">Y</div>
+    <div class="logo-name">YANGO PAY COMMANDE SÉCURISÉ</div>
+  </div>
+
+  <div class="welcome-content">
+    <div class="welcome-tag">Service actif · Disponible 24h/24</div>
+    <h1 class="welcome-title">Commandez<br><span>rapidement.</span></h1>
+    <p class="welcome-desc">
+      Passez votre commande en quelques secondes. Simple, rapide et 100% sécurisé.
+    </p>
+    <button class="btn-enter" onclick="enterSite()">
+      Passer une commande
+      <div class="arrow">→</div>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ═══ -->
+<div id="app">
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <div class="header-mark">Y</div>
+        <span class="header-title">YANGO PAY COMMANDE SÉCURISÉE</span>
+      </div>
+      <div class="header-badge">Paiement sécurisé</div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- STEP TRACKER -->
+    <div class="steps-bar">
+      <div class="step-item">
+        <div class="step-circle active" id="sc1">1</div>
+        <span class="step-label active">Infos</span>
+      </div>
+      <div class="step-line" id="sl1"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc2">2</div>
+        <span class="step-label">Vérif.</span>
+      </div>
+      <div class="step-line" id="sl2"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc3">3</div>
+        <span class="step-label">Confirm.</span>
+      </div>
+      <div class="step-line" id="sl3"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc4">4</div>
+        <span class="step-label">Paiement</span>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- FORM -->
+      <div>
+        <div class="form-card">
+          <div class="form-section-title">Votre commande</div>
+          <div class="form-section-sub">Remplissez les informations ci-dessous</div>
+
+          <div class="field">
+            <label>Nom complet</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="name" placeholder="Ex: Kofi Asante" oninput="updateSummary()" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Produit</label>
+            <div class="input-wrap">
+              <span class="input-icon">📦</span>
+              <input type="text" id="product" placeholder="Ex: Forfait Premium" oninput="updateSummary()" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Montant (FCFA)</label>
+            <div class="input-wrap">
+              <span class="input-icon">💰</span>
+              <input type="number" id="amount" placeholder="Ex: 5000" oninput="updateSummary()" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+            <div class="spinner"></div>
+            <span class="btn-icon">⚡</span>
+            <span class="btn-text">Confirmer la commande</span>
+          </button>
+
+          <div class="security-note">
+            🔐 Connexion cryptée SSL · Données protégées
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY CARD -->
+      <div>
+        <div class="summary-card">
+          <div class="summary-header">
+            <div class="summary-title">Résumé</div>
+            <div class="summary-badge">Aperçu live</div>
+          </div>
+
+          <div class="order-preview" id="orderPreview">
+            <div class="empty-state" id="emptyState">
+              <span class="empty-icon">🛒</span>
+              Remplissez le formulaire pour valider votre commande en ligne officiel sur notre plateforme YANGO 
+            </div>
+            <div id="orderDetails" style="display:none;">
+              <div class="order-row">
+                <span class="key">Client</span>
+                <span class="val" id="sumName">—</span>
+              </div>
+              <div class="order-row">
+                <span class="key">Produit</span>
+                <span class="val" id="sumProduct">—</span>
+              </div>
+              <div class="order-row">
+                <span class="key">Montant</span>
+                <span class="val amount" id="sumAmount">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-dot">⚡</div>
+              Traitement instantané
+            </div>
+            <div class="feature-item">
+              <div class="feature-dot">🔒</div>
+              Paiement 100% sécurisé
+            </div>
+            <div class="feature-item">
+              <div class="feature-dot">🛒</div>
+              L'argent ne serait pas versé au vendeur avant l'arrivée du livreur 
+            </div>
+            <div class="feature-item">
+              <div class="feature-dot">🌍</div>
+              Disponible partout en Afrique
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Commande enregistrée !</div>
+    <div class="success-desc">
+      Votre commande a bien été prise en compte. Vous allez être redirigé vers la page de paiement officiel de l'entreprise Yango.
+    </div>
+    <div class="redirect-bar">
+      <span>Redirection en cours…</span>
+      <span class="redirect-count" id="countdown">3</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PAYMENT_BASE = "https://pay.wave.com/m/M_ci_edcYFsOMijrj/c/ci/?amount=";
+
+  function enterSite() {
+    document.getElementById('welcome').classList.add('exit');
+    setTimeout(() => {
+      document.getElementById('welcome').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+    }, 700);
+  }
+
+  function updateSummary() {
+    const name = document.getElementById('name').value.trim();
+    const product = document.getElementById('product').value.trim();
+    const amount = document.getElementById('amount').value;
+
+    const hasAny = name || product || amount;
+
+    document.getElementById('emptyState').style.display = hasAny ? 'none' : 'block';
+    document.getElementById('orderDetails').style.display = hasAny ? 'block' : 'none';
+
+    document.getElementById('sumName').textContent = name || '—';
+    document.getElementById('sumProduct').textContent = product || '—';
+    document.getElementById('sumAmount').textContent = amount
+      ? parseInt(amount).toLocaleString('fr-FR') + ' FCFA'
+      : '—';
+
+    // Animate steps based on fill
+    if (name) markStep(1);
+    if (product) markStep(2);
+    if (amount) markStep(3);
+    if (!name) unmarkStep(1);
+    if (!product) unmarkStep(2);
+    if (!amount) unmarkStep(3);
+  }
+
+  function markStep(n) {
+    const c = document.getElementById('sc' + n);
+    if (!c.classList.contains('active')) {
+      c.classList.add('done');
+      c.textContent = '✓';
+    }
+    const line = document.getElementById('sl' + n);
+    if (line) line.classList.add('done');
+  }
+
+  function unmarkStep(n) {
+    const c = document.getElementById('sc' + n);
+    c.classList.remove('done');
+    c.textContent = n;
+    const line = document.getElementById('sl' + n);
+    if (line) line.classList.remove('done');
+  }
+
+  function handleSubmit() {
+    const name = document.getElementById('name').value.trim();
+    const product = document.getElementById('product').value.trim();
+    const amount = document.getElementById('amount').value;
+
+    if (!name || !product || !amount) {
+      // Shake animation on empty fields
+      ['name','product','amount'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.style.borderColor = 'var(--red)';
+          el.style.animation = 'none';
+          setTimeout(() => {
+            el.style.animation = 'shake 0.4s ease';
+            el.style.borderColor = '';
+          }, 10);
+        }
+      });
+      return;
+    }
+
+    // Mark step 4
+    markStep(4);
+    const sc4 = document.getElementById('sc4');
+    sc4.classList.add('active');
+
+    // Loading state
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+
+    setTimeout(() => {
+      document.getElementById('successOverlay').classList.add('show');
+      let count = 3;
+      const cd = document.getElementById('countdown');
+      const timer = setInterval(() => {
+        count--;
+        cd.textContent = count;
+        if (count <= 0) {
+          clearInterval(timer);
+          window.location.href = PAYMENT_BASE + amount;
+        }
+      }, 1000);
+    }, 1200);
+  }
+
+  // Shake keyframe via JS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
